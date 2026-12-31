@@ -113,3 +113,8 @@ Gera `dist\PoPrint_V3.exe` (~21 MB, independente de Python, sem OpenCV/NumPy).
 ## Licença
 
 Distribuído sob a licença **MIT**. Veja [LICENSE](LICENSE).
+
+<img width="509" height="141" alt="captura6_01" src="https://github.com/user-attachments/assets/7b31611c-a088-4fd6-a7c1-90cf462860bf" />
+<img width="1324" height="825" alt="PoPrint_03" src="https://github.com/user-attachments/assets/9c6ad3bc-6d6b-4917-8d10-caa5f45b680a" />
+<img width="1076" height="860" alt="captura5_01" src="https://github.com/user-attachments/assets/7c9888c6-44c3-4b4e-90f4-46da6ef24663" />
+
