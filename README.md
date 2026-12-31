@@ -1,46 +1,86 @@
-# MeuPrint
+# PoPrint V3
 
-Clone modular em Python inspirado na arquitetura do **Greenshot 1.2.10.6** (analisado estaticamente com REA em `C:\Program Files\Greenshot`), projetado para ser fácil de entender e modificar.
+Aplicativo leve e modular de **captura de tela, edição rápida e Área de Cópias** para Windows, desenvolvido em Python com interface moderna inspirada no fluxo de trabalho do Greenshot.
 
-## Mapeamento da arquitetura (Greenshot → MeuPrint)
+> Executáveis prontos (`.exe`, sem necessidade de Python) devem ser publicados na aba **Releases** do repositório.
 
-| Módulo no Greenshot 1.2.10.6 | Evidência REA | Arquivo no MeuPrint |
-|---|---|---|
-| `Greenshot.MainForm` / `CaptureHelper` | `ev_c72bef1f...` (177 tipos) | `meuprint/app.py` |
-| `Greenshot.Plugin.CaptureMode` / `WindowCapture` | `ev_005ea1b2...` (322 tipos) | `meuprint/capture.py` |
-| `Greenshot.Forms.CaptureForm` | `ev_c72bef1f...` | `meuprint/overlay.py` |
-| `Greenshot.ImageEditorForm` / `Surface` | `ev_670d38c3...` | `meuprint/editor.py` |
-| `Greenshot.Drawing.*` / `DrawingModes` | `ev_e5bd4561...` | `meuprint/elements.py` |
-| `Greenshot.Memento.*` | `ev_c72bef1f...` | `meuprint/memento.py` |
-| `GreenshotPlugin.Effects.*` / `Drawing.Filters.*` | `ev_005ea1b2...` | `meuprint/effects.py` |
-| `GreenshotPlugin.Core.ClipboardHelper` | `ev_005ea1b2...` | `meuprint/clipboard.py` |
-| `CoreConfiguration` / `EditorConfiguration` | `ev_31ef7db6...` | `meuprint/config.py` |
+## Principais recursos
 
-> **Dependências:** apenas pacotes já instalados no ambiente (`Pillow`, `mss`, `pynput`) + stdlib (`tkinter`, `ctypes`). Nenhum pacote extra é necessário.
+- **Modalidades de captura** (com atalhos globais configuráveis):
+  - **Região Única** — overlay em tela cheia com mira, dimensões, lupa RGB e cancelamento instantâneo por `ESC`.
+  - **Região em Lote (barra flutuante)** — pausa entre capturas com uma barra moderna sempre no topo (`➕ Capturar mais` / `✔ Finalizar`) para você navegar entre sites, abas ou PDFs antes de editar tudo junto.
+  - **Captura com Rolagem (Site / PDF)** — rola a área selecionada automaticamente e emenda os quadros em uma imagem longa (100% Pillow, sem OpenCV/NumPy).
+  - **Tela Cheia** (suporte multi-monitor).
+  - **Janela Ativa** (via `DwmGetWindowAttribute` para evitar bordas invisíveis do Windows).
+  - **Última Região**.
+- **Editor HD em janela única:**
+  - Linhas, setas, elipses, retângulos, desenho livre e balões de fala com **supersampling anti-aliased** e sombras suaves.
+  - **Preview vetorial instantâneo** durante o arraste/redimensionamento para máxima fluidez.
+  - **Auto-contraste inteligente** (detecta fundo claro/escuro e escolhe cor de linha contrastante).
+  - **`Ctrl+C`** envia somente para a área de transferência (sem duplicar miniatura).
+  - **`Ctrl+V`** cola uma imagem **por cima da atual** como camada editável (mover, redimensionar e recortar individualmente).
+  - Auto-ajuste de zoom ao abrir + controles `−`, `100%`, `+` e `Ajustar`.
+- **Área de Cópias (Miniaturas):**
+  - Destaca a imagem aberta no editor (`EDITANDO`).
+  - **Colar separadas (`Ctrl+V` sequencial)**, **Copiar como arquivos (`CF_HDROP`)**, **Salvar em sequência (`_01`, `_02`, ...)** e **Exportar para PDF único** (escolha de imagens por página e orientação Retrato/Paisagem).
+  - Diálogos modernos centralizados com opção de definir pasta padrão e abrir o diretório ao concluir.
+- **Integração com o Windows:**
+  - Ícone próprio na bandeja do sistema (tecla `P`) e opção de minimizar para a bandeja ao fechar.
+  - **Iniciar com o Windows** com atualização automática de versões antigas (herda config de `%LOCALAPPDATA%\PoPrint\`, encerra processos antigos e atualiza a inicialização).
+  - Gravador de atalhos via hook global (captura `PrintScreen`, `Ctrl`/`Alt`/`Shift`, `F1–F12`, etc.) com detecção de conflitos.
 
-## Como executar
+## Como executar a partir do código-fonte
 
 ```powershell
+# 1. Criar ambiente virtual e instalar dependências
+.\criar_venv.bat
+
+# 2. Executar
+.\executar.bat
+```
+
+Ou manualmente:
+
+```powershell
+pip install -r requirements.txt
 python main.py
 ```
 
-## Recursos incluídos
+## Como compilar o executável (`.exe`)
 
-- **Captura:** Região (overlay com mira, máscara escura, dimensões e lupa com RGB hex), Tela Cheia, Janela Ativa (usa `DwmGetWindowAttribute` para evitar bordas invisíveis do Windows), Última Região, Abrir Arquivo, Colar da Área de Transferência.
-- **Atalhos globais:** `PrintScreen` (região), `Ctrl+PrintScreen` (tela cheia), `Alt+PrintScreen` (janela ativa), `Shift+PrintScreen` (última região).
-- **Editor de anotações:** Seleção/mover/redimensionar, Retângulo, Elipse, Linha, Seta (com opção de ponta `end`, `start`, `both`, `none`), Desenho livre, Texto, Balão de fala, Marcador numerado (Step Label auto-incremental), Marca-texto/Destaque, Ofuscar (pixelizar ou borrar), Corte (Crop).
-- **Efeitos de imagem:** Borda, Sombra projetada, Escala de cinza, Inverter, Brilho +/-, Girar 90°, Espelhar H/V.
-- **Undo/Redo:** `Ctrl+Z` / `Ctrl+Y` (baseado em snapshots em `meuprint/memento.py`).
-- **Exportação:** Copiar para área de transferência Windows (`Ctrl+C`, `CF_DIB` nativo), Salvar (`Ctrl+S`), Salvar como (`Ctrl+Shift+S`), Salvar na pasta padrão (`PNG`, `JPEG`, `WEBP`, `BMP`).
+```powershell
+.\compilar.bat
+```
 
-## Atalhos no Editor
+Gera `dist\PoPrint_V3.exe` (~21 MB, independente de Python, sem OpenCV/NumPy).
 
-- Ferramentas: `V` Sel, `R` Ret, `E` Eli, `L` Lin, `A` Set, `F` Láp, `T` Txt, `B` Balão, `N` Passo, `H` Destaque, `O` Ofuscar, `C` Cortar
-- Ações: `Ctrl+Z` Desfazer, `Ctrl+Y` Refazer, `Ctrl+C` Copiar, `Ctrl+S` Salvar, `Delete` Excluir, `Enter` Aplicar corte, `Esc` Cancelar/Seleção, `Ctrl+Scroll` / `+` / `-` / `Ctrl+0` Zoom.
+## Estrutura do projeto
 
-## Onde estender no futuro
+- `main.py` — ponto de entrada
+- `meuprint/app.py` — controlador principal, atalhos globais, barra flutuante de lote e configurações
+- `meuprint/capture.py` — motores de captura e salvamento
+- `meuprint/overlay.py` — overlay de seleção de região com lupa e cancelamento `ESC`
+- `meuprint/scrolling.py` — captura com rolagem e emenda de frames (100% Pillow)
+- `meuprint/editor.py` — editor visual HD com preview rápido durante arraste
+- `meuprint/elements.py` — renderização vetorial anti-aliased e camada de imagem colada
+- `meuprint/effects.py` — filtros e efeitos de imagem
+- `meuprint/history.py` — histórico, salvamento sequencial e exportação PDF
+- `meuprint/tray_panel.py` — painel visual de miniaturas e tooltips
+- `meuprint/dialogs.py` — diálogos modernos centralizados e checagem de conflito de atalho
+- `meuprint/clipboard.py` — área de transferência nativa do Windows (`CF_DIB` / `CF_HDROP`)
+- `meuprint/icons.py` — ícones vetoriais e ícone da tecla `P`
+- `meuprint/systray.py` — ícone nativo na bandeja (`Shell_NotifyIconW`)
+- `meuprint/startup.py` — inicialização com o Windows e substituição de versões antigas
+- `meuprint/config.py` — configuração persistente em `%LOCALAPPDATA%\PoPrint\poprint_config.json`
+- `meuprint/memento.py` — sistema de Undo/Redo
 
-- **Nova ferramenta de desenho:** adicione em `TOOLS` (`meuprint/editor.py`) e no renderizador `render_elements_onto_image` (`meuprint/elements.py`).
-- **Novo efeito:** adicione a função em `meuprint/effects.py` e conecte no menu `Efeitos` em `meuprint/editor.py`.
-- **Novo destino (ex.: OCR, Imgur, Telegram, Drive):** adicione um callback após `save_image` ou `render_final_image` em `meuprint/editor.py` / `meuprint/app.py`.
-- **Configurações extras:** adicione campos na dataclass `AppConfig` (`meuprint/config.py`); elas são salvas automaticamente em `meuprint_config.json`.
+## Dependências
+
+- [Pillow](https://python-pillow.org/)
+- [mss](https://github.com/BoboTiG/python-mss)
+- [pynput](https://github.com/moses-palmer/pynput)
+- Biblioteca padrão do Python (`tkinter`, `ctypes`, `winreg`)
+
+## Licença
+
+Distribuído sob a licença **MIT**. Veja [LICENSE](LICENSE).

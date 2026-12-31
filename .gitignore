@@ -6,14 +6,17 @@ __pycache__/
 .venv/
 venv/
 
-# PyInstaller
+# PyInstaller & Executáveis
 build/
 dist/
 *.spec
+*.exe
 
-# Config local / temporários
+# Config local / SO / Google Drive
 meuprint_config.json
 poprint_config.json
+meuprint_icon.ico
+desktop.ini
 *.log
 .DS_Store
 Thumbs.db
