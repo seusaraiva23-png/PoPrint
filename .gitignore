@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+
+# PyInstaller
+build/
+dist/
+*.spec
+
+# Config local / temporários
+meuprint_config.json
+poprint_config.json
+*.log
+.DS_Store
+Thumbs.db
