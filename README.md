@@ -1,35 +1,56 @@
-# PoPrint V3
+<div align="center">
 
-Aplicativo leve e modular de **captura de tela, edição rápida e Área de Cópias** para Windows, desenvolvido em Python com interface moderna inspirada no fluxo de trabalho do Greenshot.
+# PoPrint
 
-> Executáveis prontos (`.exe`, sem necessidade de Python) devem ser publicados na aba **Releases** do repositório.
+**Captura de tela moderna para Windows • Screenshot Tool & Annotation Editor**
 
-## Principais recursos
+Alternativa leve e open-source ao Greenshot / Lightshot com **editor HD**, **captura em lote com barra flutuante**, **captura com rolagem (scrolling screenshot)**, **Área de Cópias em miniaturas** e **exportação para PDF**.
+
+[![Release](https://img.shields.io/github/v/release/seusaraiva23-png/PoPrint?color=1976D2&label=Release)](https://github.com/seusaraiva23-png/PoPrint/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/seusaraiva23-png/PoPrint/total?color=2E7D32&label=Downloads)](https://github.com/seusaraiva23-png/PoPrint/releases)
+[![Windows](https://img.shields.io/badge/OS-Windows%2010%2F11-0078D4?logo=windows)](https://github.com/seusaraiva23-png/PoPrint/releases/latest)
+[![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)](requirements.txt)
+[![License: MIT](https://img.shields.io/badge/License-MIT-F59E0B)](LICENSE)
+
+### [⬇ Baixar PoPrint V3 (`PoPrint_V3.exe` • 21 MB • sem precisar de Python)](https://github.com/seusaraiva23-png/PoPrint/releases/download/v3.0.0/PoPrint_V3.exe)
+
+</div>
+
+---
+
+## Principais recursos (Features)
 
 - **Modalidades de captura** (com atalhos globais configuráveis):
   - **Região Única** — overlay em tela cheia com mira, dimensões, lupa RGB e cancelamento instantâneo por `ESC`.
-  - **Região em Lote (barra flutuante)** — pausa entre capturas com uma barra moderna sempre no topo (`➕ Capturar mais` / `✔ Finalizar`) para você navegar entre sites, abas ou PDFs antes de editar tudo junto.
-  - **Captura com Rolagem (Site / PDF)** — rola a área selecionada automaticamente e emenda os quadros em uma imagem longa (100% Pillow, sem OpenCV/NumPy).
+  - **Região em Lote (Batch Screenshot)** — barra moderna flutuante sempre no topo (`➕ Capturar mais` / `✔ Finalizar`) para pausar entre capturas, navegar entre sites/PDFs e editar tudo junto depois.
+  - **Captura com Rolagem (Scrolling Screenshot)** — rola a área de um site ou documento automaticamente e emenda tudo em uma única imagem longa (100% Pillow, sem OpenCV/NumPy).
   - **Tela Cheia** (suporte multi-monitor).
-  - **Janela Ativa** (via `DwmGetWindowAttribute` para evitar bordas invisíveis do Windows).
+  - **Janela Ativa** (via `DwmGetWindowAttribute`, sem bordas invisíveis do Windows).
   - **Última Região**.
 - **Editor HD em janela única:**
-  - Linhas, setas, elipses, retângulos, desenho livre e balões de fala com **supersampling anti-aliased** e sombras suaves.
-  - **Preview vetorial instantâneo** durante o arraste/redimensionamento para máxima fluidez.
-  - **Auto-contraste inteligente** (detecta fundo claro/escuro e escolhe cor de linha contrastante).
-  - **`Ctrl+C`** envia somente para a área de transferência (sem duplicar miniatura).
+  - Retângulos, elipses, linhas, setas, desenho livre, texto, marcadores numerados, marca-texto, ofuscar (pixelizar/blur) e balões de fala com **supersampling anti-aliased** e sombras suaves.
+  - **Preview vetorial instantâneo** durante arraste, movimento e redimensionamento.
+  - **Auto-contraste inteligente** (detecta fundo escuro/claro e escolhe cor de linha contrastante).
+  - **`Ctrl+C`** copia apenas para a área de transferência (sem duplicar miniatura).
   - **`Ctrl+V`** cola uma imagem **por cima da atual** como camada editável (mover, redimensionar e recortar individualmente).
   - Auto-ajuste de zoom ao abrir + controles `−`, `100%`, `+` e `Ajustar`.
 - **Área de Cópias (Miniaturas):**
-  - Destaca a imagem aberta no editor (`EDITANDO`).
-  - **Colar separadas (`Ctrl+V` sequencial)**, **Copiar como arquivos (`CF_HDROP`)**, **Salvar em sequência (`_01`, `_02`, ...)** e **Exportar para PDF único** (escolha de imagens por página e orientação Retrato/Paisagem).
-  - Diálogos modernos centralizados com opção de definir pasta padrão e abrir o diretório ao concluir.
-- **Integração com o Windows:**
+  - Destaca a imagem atualmente aberta no editor (`EDITANDO`).
+  - **Colar separadas (`Ctrl+V` sequencial)**, **Copiar como arquivos (`CF_HDROP`)**, **Salvar em sequência (`_01`, `_02`, ...)** e **Exportar para PDF único** (quantidade por página e orientação Retrato/Paisagem).
+  - Diálogos escuros modernos e centralizados com opção de definir pasta padrão e abrir o diretório ao concluir.
+- **Integração nativa com o Windows:**
   - Ícone próprio na bandeja do sistema (tecla `P`) e opção de minimizar para a bandeja ao fechar.
-  - **Iniciar com o Windows** com atualização automática de versões antigas (herda config de `%LOCALAPPDATA%\PoPrint\`, encerra processos antigos e atualiza a inicialização).
+  - **Iniciar com o Windows** com atualização automática de versões antigas (herda config em `%LOCALAPPDATA%\PoPrint\`, encerra processos antigos e atualiza a inicialização).
   - Gravador de atalhos via hook global (captura `PrintScreen`, `Ctrl`/`Alt`/`Shift`, `F1–F12`, etc.) com detecção de conflitos.
 
-## Como executar a partir do código-fonte
+---
+
+## Instalação / Download
+
+### Opção 1 — Executável pronto (Windows)
+Baixe e execute **[`PoPrint_V3.exe`](https://github.com/seusaraiva23-png/PoPrint/releases/download/v3.0.0/PoPrint_V3.exe)** na aba [Releases](https://github.com/seusaraiva23-png/PoPrint/releases). Não precisa ter Python instalado.
+
+### Opção 2 — Executar pelo código-fonte
 
 ```powershell
 # 1. Criar ambiente virtual e instalar dependências
@@ -46,7 +67,7 @@ pip install -r requirements.txt
 python main.py
 ```
 
-## Como compilar o executável (`.exe`)
+### Como compilar o `.exe`
 
 ```powershell
 .\compilar.bat
@@ -54,25 +75,29 @@ python main.py
 
 Gera `dist\PoPrint_V3.exe` (~21 MB, independente de Python, sem OpenCV/NumPy).
 
+---
+
 ## Estrutura do projeto
 
-- `main.py` — ponto de entrada
-- `meuprint/app.py` — controlador principal, atalhos globais, barra flutuante de lote e configurações
-- `meuprint/capture.py` — motores de captura e salvamento
-- `meuprint/overlay.py` — overlay de seleção de região com lupa e cancelamento `ESC`
-- `meuprint/scrolling.py` — captura com rolagem e emenda de frames (100% Pillow)
-- `meuprint/editor.py` — editor visual HD com preview rápido durante arraste
-- `meuprint/elements.py` — renderização vetorial anti-aliased e camada de imagem colada
-- `meuprint/effects.py` — filtros e efeitos de imagem
-- `meuprint/history.py` — histórico, salvamento sequencial e exportação PDF
-- `meuprint/tray_panel.py` — painel visual de miniaturas e tooltips
-- `meuprint/dialogs.py` — diálogos modernos centralizados e checagem de conflito de atalho
-- `meuprint/clipboard.py` — área de transferência nativa do Windows (`CF_DIB` / `CF_HDROP`)
-- `meuprint/icons.py` — ícones vetoriais e ícone da tecla `P`
-- `meuprint/systray.py` — ícone nativo na bandeja (`Shell_NotifyIconW`)
-- `meuprint/startup.py` — inicialização com o Windows e substituição de versões antigas
-- `meuprint/config.py` — configuração persistente em `%LOCALAPPDATA%\PoPrint\poprint_config.json`
-- `meuprint/memento.py` — sistema de Undo/Redo
+| Arquivo | Descrição |
+|---|---|
+| `main.py` | Ponto de entrada |
+| `meuprint/app.py` | Controlador principal, atalhos globais, barra flutuante de lote e configurações |
+| `meuprint/capture.py` | Motores de captura e salvamento |
+| `meuprint/overlay.py` | Overlay de seleção de região com lupa e cancelamento `ESC` |
+| `meuprint/scrolling.py` | Captura com rolagem e emenda de frames (100% Pillow) |
+| `meuprint/editor.py` | Editor visual HD com preview rápido durante arraste |
+| `meuprint/elements.py` | Renderização vetorial anti-aliased e camada de imagem colada |
+| `meuprint/effects.py` | Filtros e efeitos de imagem |
+| `meuprint/history.py` | Histórico, salvamento sequencial e exportação PDF |
+| `meuprint/tray_panel.py` | Painel visual de miniaturas e tooltips |
+| `meuprint/dialogs.py` | Diálogos modernos centralizados e checagem de conflito de atalho |
+| `meuprint/clipboard.py` | Área de transferência nativa do Windows (`CF_DIB` / `CF_HDROP`) |
+| `meuprint/icons.py` | Ícones vetoriais e ícone da tecla `P` |
+| `meuprint/systray.py` | Ícone nativo na bandeja (`Shell_NotifyIconW`) |
+| `meuprint/startup.py` | Inicialização com o Windows e substituição de versões antigas |
+| `meuprint/config.py` | Configuração persistente em `%LOCALAPPDATA%\PoPrint\poprint_config.json` |
+| `meuprint/memento.py` | Sistema de Undo/Redo |
 
 ## Dependências
 
@@ -80,6 +105,10 @@ Gera `dist\PoPrint_V3.exe` (~21 MB, independente de Python, sem OpenCV/NumPy).
 - [mss](https://github.com/BoboTiG/python-mss)
 - [pynput](https://github.com/moses-palmer/pynput)
 - Biblioteca padrão do Python (`tkinter`, `ctypes`, `winreg`)
+
+## English Summary
+
+**PoPrint** is a lightweight, open-source Windows screenshot & annotation tool inspired by Greenshot. It includes single-region capture with magnifier, **non-sequential batch capture** with an always-on-top floating control pill, **scrolling capture** (pure Pillow, no OpenCV/NumPy), a high-DPI anti-aliased editor with instant canvas drag preview, smart auto-contrast colors, multi-thumbnail clipboard tray with sequential paste, batch save, and A4 PDF export.
 
 ## Licença
 
