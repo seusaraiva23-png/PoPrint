@@ -52,6 +52,40 @@ HOTKEY_LABELS = [
 ]
 
 
+def _format_hotkey_short(hk: str) -> str:
+    """Converte '<ctrl>+<shift>+<print_screen>' em 'Ctrl+Shift+PrtSc'."""
+    if not hk:
+        return "Sem atalho"
+    repl = {
+        "<ctrl>": "Ctrl",
+        "<alt>": "Alt",
+        "<shift>": "Shift",
+        "<cmd>": "Win",
+        "<print_screen>": "PrtSc",
+        "<page_up>": "PgUp",
+        "<page_down>": "PgDn",
+        "<delete>": "Del",
+        "<insert>": "Ins",
+        "<enter>": "Enter",
+        "<space>": "Espaço",
+        "<tab>": "Tab",
+        "<home>": "Home",
+        "<end>": "End",
+    }
+    parts = []
+    for raw in hk.split("+"):
+        tok = raw.strip().lower()
+        if not tok:
+            continue
+        if tok in repl:
+            parts.append(repl[tok])
+        elif tok.startswith("<") and tok.endswith(">"):
+            parts.append(tok[1:-1].upper())
+        else:
+            parts.append(tok.upper() if len(tok) == 1 else tok.capitalize())
+    return "+".join(parts) if parts else "Sem atalho"
+
+
 class PoPrintApp:
     def __init__(self) -> None:
         enable_dpi_awareness()
@@ -71,7 +105,7 @@ class PoPrintApp:
         self.root.configure(bg="#1E1F22")
         self.root.minsize(760, 540)
         apply_window_icon(self.root)
-        center_window(self.root, 860, 650)
+        center_window(self.root, 880, 690)
 
         self.icons = IconCache()
         self._hotkeys_listener = None
@@ -134,7 +168,7 @@ class PoPrintApp:
         body = tk.Frame(self.root, bg="#1E1F22")
         body.pack(fill="both", expand=True)
 
-        left = tk.Frame(body, bg="#1E1F22", width=330, padx=14, pady=14)
+        left = tk.Frame(body, bg="#1E1F22", width=350, padx=14, pady=14)
         left.pack(side="left", fill="y")
         left.pack_propagate(False)
 
@@ -143,30 +177,40 @@ class PoPrintApp:
         )
 
         self._cap_btns: Dict[str, tk.Button] = {}
+        self._cap_titles: Dict[str, str] = {}
         btn_specs = [
             ("hotkey_region", "region", "Região Única", "#1976D2", self.trigger_region, "Captura 1 região e abre no editor"),
-            ("hotkey_batch_region", "tray", "Região em Lote (ESC sai)", "#00838F", self.trigger_batch_region, "Captura várias regiões em sequência; pressione ESC para finalizar e abrir no editor"),
-            ("hotkey_scrolling", "scroll", "Captura com Rolagem (Site)", "#6A1B9A", self.trigger_scrolling, "Seleciona a área de um site/PDF e rola automaticamente emendando tudo numa imagem longa"),
+            ("hotkey_batch_region", "tray", "Região em Lote", "#00838F", self.trigger_batch_region, "Captura várias regiões com barra flutuante sempre no topo"),
+            ("hotkey_scrolling", "scroll", "Captura com Rolagem", "#6A1B9A", self.trigger_scrolling, "Seleciona a área de um site/PDF e rola automaticamente emendando tudo numa imagem longa"),
             ("hotkey_fullscreen", "fullscreen", "Tela Cheia", "#282C32", self.trigger_fullscreen, "Captura todos os monitores"),
             ("hotkey_window", "window", "Janela Ativa", "#282C32", self.trigger_active_window, "Captura apenas a janela em foco"),
             ("hotkey_last_region", "undo", "Última Região", "#282C32", self.trigger_last_region, "Recaptura a última área selecionada"),
         ]
         for hk_key, ic_name, title, color, cmd, tip in btn_specs:
+            self._cap_titles[hk_key] = title
             ic = self.icons.get(ic_name, size=22, color="#FFFFFF", accent="#81D4FA")
-            hk_txt = getattr(self.config, hk_key, "")
+            hk_short = _format_hotkey_short(getattr(self.config, hk_key, ""))
+            hover_bg = (
+                "#1E88E5" if color == "#1976D2"
+                else "#0097A7" if color == "#00838F"
+                else "#7B1FA2" if color == "#6A1B9A"
+                else "#353A42"
+            )
             btn = tk.Button(
                 left,
-                text=f"   {title}  [{hk_txt}]" if hk_txt else f"   {title}",
+                text=f"   {title}\n   {hk_short}",
                 image=ic,
                 compound="left",
+                justify="left",
                 bg=color,
                 fg="#FFFFFF",
-                activebackground="#1E88E5" if color == "#1976D2" else "#353A42",
+                activebackground=hover_bg,
+                activeforeground="#FFFFFF",
                 relief="flat",
                 anchor="w",
-                padx=10,
-                pady=9,
-                font=("Segoe UI", 9, "bold" if color in ("#1976D2", "#00838F") else "normal"),
+                padx=12,
+                pady=7,
+                font=("Segoe UI", 9, "bold" if color in ("#1976D2", "#00838F", "#6A1B9A") else "normal"),
                 cursor="hand2",
                 command=cmd,
             )
@@ -258,18 +302,10 @@ class PoPrintApp:
         self._status.pack(fill="x", side="bottom")
 
     def _refresh_button_labels(self) -> None:
-        titles = {
-            "hotkey_region": "Região Única",
-            "hotkey_batch_region": "Região em Lote (ESC sai)",
-            "hotkey_scrolling": "Captura com Rolagem (Site)",
-            "hotkey_fullscreen": "Tela Cheia",
-            "hotkey_window": "Janela Ativa",
-            "hotkey_last_region": "Última Região",
-        }
         for key, btn in self._cap_btns.items():
-            hk = getattr(self.config, key, "")
-            t = titles[key]
-            btn.configure(text=f"   {t}  [{hk}]" if hk else f"   {t}")
+            hk_short = _format_hotkey_short(getattr(self.config, key, ""))
+            t = self._cap_titles.get(key, key)
+            btn.configure(text=f"   {t}\n   {hk_short}")
 
     # ------------------------------------------------------------ Hotkeys --
     def _start_hotkeys(self) -> None:
