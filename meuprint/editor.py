@@ -287,26 +287,6 @@ class ImageEditorWindow:
         b_fit.pack(side="left", padx=(4, 2))
         Tooltip(b_fit, "Ajustar a imagem para caber inteira na área do editor")
 
-        if self.history is not None:
-            ic_tray = self.icons.get("tray", size=22, color="#FFFFFF", accent="#4FC3F7")
-            self._tray_toggle_btn = tk.Button(
-                bar,
-                text="  Área de Cópias",
-                image=ic_tray,
-                compound="left",
-                bg="#1976D2",
-                fg="#FFFFFF",
-                activebackground="#1E88E5",
-                relief="flat",
-                padx=12,
-                pady=6,
-                font=("Segoe UI", 9, "bold"),
-                cursor="hand2",
-                command=self.toggle_tray,
-            )
-            self._tray_toggle_btn.pack(side="right", padx=4)
-            Tooltip(self._tray_toggle_btn, "Mostrar ou ocultar o painel de miniaturas à direita")
-
     def _build_props_toolbar(self) -> None:
         bar = tk.Frame(self.win, bg="#25282E", padx=10, pady=5)
         bar.pack(side="top", fill="x")

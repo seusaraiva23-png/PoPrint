@@ -112,7 +112,7 @@ class ClipboardTrayPanel(tk.Frame):
             self.on_status(msg)
 
     def _build_ui(self) -> None:
-        head = tk.Frame(self, bg="#16181A", padx=10, pady=8)
+        head = tk.Frame(self, bg="#16181A", padx=10, pady=9)
         head.pack(fill="x")
         self._count_lbl = tk.Label(
             head,
@@ -123,64 +123,58 @@ class ClipboardTrayPanel(tk.Frame):
         )
         self._count_lbl.pack(side="left")
 
-        b_clear = tk.Button(
-            head,
-            text="Limpar",
-            bg="#2E3236",
-            fg="#EF9A9A",
-            relief="flat",
-            padx=8,
-            pady=2,
-            font=("Segoe UI", 8),
-            command=self.history.clear,
-        )
-        b_clear.pack(side="right")
-        Tooltip(b_clear, "Limpar todas as miniaturas da Área de Cópias")
-
-        # Controles de seleção
-        sel_bar = tk.Frame(self, bg="#1B1D20", padx=8, pady=4)
+        # Barra moderna com 3 botões equilibrados: Todas | Nenhuma | Limpar
+        sel_bar = tk.Frame(self, bg="#1B1D20", padx=8, pady=6)
         sel_bar.pack(fill="x")
+        sel_bar.columnconfigure((0, 1, 2), weight=1, uniform="sel")
+
         b_all = tk.Button(
             sel_bar,
-            text="☑ Todas",
-            bg="#2C3035",
-            fg="#E8EAED",
+            text="Todas",
+            bg="#26303D",
+            fg="#81D4FA",
+            activebackground="#324152",
+            activeforeground="#FFFFFF",
             relief="flat",
-            padx=8,
-            pady=3,
-            font=("Segoe UI", 8),
+            pady=5,
+            font=("Segoe UI", 9, "bold"),
+            cursor="hand2",
             command=lambda: self.history.select_all(True),
         )
-        b_all.pack(side="left", padx=(0, 4))
+        b_all.grid(row=0, column=0, sticky="ew", padx=(0, 3))
         Tooltip(b_all, "Marcar todas as miniaturas")
 
         b_none = tk.Button(
             sel_bar,
-            text="☐ Nenhuma",
-            bg="#2C3035",
-            fg="#E8EAED",
+            text="Nenhuma",
+            bg="#2A2E35",
+            fg="#CFD3D8",
+            activebackground="#373C45",
+            activeforeground="#FFFFFF",
             relief="flat",
-            padx=8,
-            pady=3,
-            font=("Segoe UI", 8),
+            pady=5,
+            font=("Segoe UI", 9),
+            cursor="hand2",
             command=lambda: self.history.select_all(False),
         )
-        b_none.pack(side="left")
+        b_none.grid(row=0, column=1, sticky="ew", padx=3)
         Tooltip(b_none, "Desmarcar todas as miniaturas")
 
-        cb_enter = tk.Checkbutton(
+        b_clear = tk.Button(
             sel_bar,
-            text="Enter",
-            variable=self._enter_between_var,
-            bg="#1B1D20",
-            fg="#BDC1C6",
-            selectcolor="#2C3035",
-            activebackground="#1B1D20",
-            activeforeground="#FFF",
-            font=("Segoe UI", 8),
+            text="Limpar",
+            bg="#3A2326",
+            fg="#EF9A9A",
+            activebackground="#4E2A2F",
+            activeforeground="#FFFFFF",
+            relief="flat",
+            pady=5,
+            font=("Segoe UI", 9, "bold"),
+            cursor="hand2",
+            command=self.history.clear,
         )
-        cb_enter.pack(side="right")
-        Tooltip(cb_enter, "Pressionar Enter entre cada imagem ao colar separadamente")
+        b_clear.grid(row=0, column=2, sticky="ew", padx=(3, 0))
+        Tooltip(b_clear, "Apagar todas as miniaturas da Área de Cópias")
 
         # Ações de colagem e exportação em lote
         act_bar = tk.Frame(self, bg="#1B1D20", padx=8, pady=4)
@@ -188,17 +182,37 @@ class ClipboardTrayPanel(tk.Frame):
 
         self._paste_btn = tk.Button(
             act_bar,
-            text="📋 Colar separadas (Ctrl+V)",
+            text="Colar uma por uma (Word/Chat)",
             bg="#1976D2",
             fg="#FFFFFF",
+            activebackground="#1E88E5",
+            activeforeground="#FFFFFF",
             relief="flat",
             padx=8,
-            pady=5,
-            font=("Segoe UI", 8, "bold"),
+            pady=6,
+            font=("Segoe UI", 9, "bold"),
+            cursor="hand2",
             command=self._paste_selected,
         )
-        self._paste_btn.pack(fill="x", pady=(0, 3))
-        Tooltip(self._paste_btn, "Cola cada imagem selecionada uma por uma via Ctrl+V no app em foco")
+        self._paste_btn.pack(fill="x", pady=(0, 2))
+        Tooltip(
+            self._paste_btn,
+            "Dá 2s para você clicar no Word, Email ou WhatsApp e cola cada imagem selecionada uma após a outra (Ctrl+V).",
+        )
+
+        cb_enter = tk.Checkbutton(
+            act_bar,
+            text="Pular linha (Enter) entre cada imagem colada",
+            variable=self._enter_between_var,
+            bg="#1B1D20",
+            fg="#9AA0A6",
+            selectcolor="#2C3035",
+            activebackground="#1B1D20",
+            activeforeground="#FFFFFF",
+            font=("Segoe UI", 8),
+        )
+        cb_enter.pack(anchor="w", pady=(0, 5))
+        Tooltip(cb_enter, "Quando marcado, aperta Enter após cada Ctrl+V para não colar as imagens grudadas na mesma linha.")
 
         row_files = tk.Frame(act_bar, bg="#1B1D20")
         row_files.pack(fill="x", pady=(0, 3))
@@ -212,6 +226,7 @@ class ClipboardTrayPanel(tk.Frame):
             padx=6,
             pady=5,
             font=("Segoe UI", 8, "bold"),
+            cursor="hand2",
             command=self._save_selected_sequentially,
         )
         self._save_seq_btn.pack(side="left", fill="x", expand=True, padx=(0, 2))
@@ -226,6 +241,7 @@ class ClipboardTrayPanel(tk.Frame):
             padx=6,
             pady=5,
             font=("Segoe UI", 8, "bold"),
+            cursor="hand2",
             command=self._export_selected_pdf,
         )
         self._pdf_btn.pack(side="left", fill="x", expand=True, padx=(2, 0))
@@ -238,8 +254,9 @@ class ClipboardTrayPanel(tk.Frame):
             fg="#FFFFFF",
             relief="flat",
             padx=8,
-            pady=4,
+            pady=5,
             font=("Segoe UI", 8),
+            cursor="hand2",
             command=self._copy_selected_as_files,
         )
         self._files_btn.pack(fill="x")
@@ -295,12 +312,12 @@ class ClipboardTrayPanel(tk.Frame):
         sel_count = sum(1 for it in items if it.selected)
         self._count_lbl.configure(text=f"Área de Cópias ({len(items)})")
         if sel_count > 0:
-            self._paste_btn.configure(text=f"📋 Colar {sel_count} separada(s)")
+            self._paste_btn.configure(text=f"Colar {sel_count} uma por uma (Word/Chat)")
             self._save_seq_btn.configure(text=f"💾 Salvar {sel_count} seq.")
             self._pdf_btn.configure(text=f"📄 PDF ({sel_count})")
             self._files_btn.configure(text=f"🗂 Copiar {sel_count} como arquivos")
         else:
-            self._paste_btn.configure(text="📋 Colar todas separadas")
+            self._paste_btn.configure(text="Colar todas uma por uma (Word/Chat)")
             self._save_seq_btn.configure(text="💾 Salvar seq.")
             self._pdf_btn.configure(text="📄 Exportar PDF")
             self._files_btn.configure(text="🗂 Copiar todas como arquivos")
